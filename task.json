@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    { "id": "daily_quest", "name": "日任", "cycle": "daily", "max": 1 },
+    { "id": "black_hole", "name": "黑洞", "cycle": "weekly", "max": 10 },
+    { "id": "barrier", "name": "結界", "cycle": "weekly", "max": 10 },
+
+    { "id": "sub_weekly_trade", "name": "每週交換", "cycle": "delimiter" },
+    { "id": "catalyst_cat", "name": "催化劑（貓船長）", "cycle": "weekly", "max": 1 },
+    { "id": "enhance_cat", "name": "強化藥（貓船長）", "cycle": "weekly", "max": 1 },
+    
+    { "id": "sub_board", "name": "任務板", "cycle": "delimiter" },
+    { "id": "board_t", "name": "任務板 (提爾克那)", "cycle": "weekly", "max": 1 },
+    { "id": "board_d", "name": "任務板 (杜巴頓)", "cycle": "weekly", "max": 1 },
+    { "id": "board_kuhan", "name": "任務板 (庫漢)", "cycle": "weekly", "max": 1 },
+    { "id": "board_bangor", "name": "任務板 (班克爾)", "cycle": "weekly", "max": 1 },
+    { "id": "board_emain", "name": "任務板 (艾明馬夏)", "cycle": "weekly", "max": 1 }
+  ]
+}

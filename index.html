@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瑪奇Mobile每週每日紀錄</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* 預設：日間模式（淺色背景） */
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --border: #dce1ea;
+    --text: #1e2430;
+    --muted: #647084;
+    --primary: #2563eb;
+    --btn-bg: #eef2f7;
+    --btn-hover: #e2e8f0;
+    --th-bg: #f8fafc;
+    --input-focus-bg: #ffffff;
+    --green: #16a34a;
+    --green-bg: rgba(22, 163, 74, 0.12);
+    --red: #dc2626;
+    --warn-border: #fca5a5;
+    --warn-text: #dc2626;
+    --warn-hover: #fee2e2;
+    --badge-daily-bg: rgba(37, 99, 235, 0.12);
+    --badge-daily-text: #1d4ed8;
+    --badge-weekly-bg: rgba(217, 119, 6, 0.14);
+    --badge-weekly-text: #b45309;
+    --sub-bg: #edf2f7;
+    --sub-accent: #1d4ed8;
+    --sub-border: #cbd5e1;
+  }
+
+  /* 夜間模式（深色背景） */
+  html.dark {
+    --bg: #121418;
+    --card: #1c1f26;
+    --border: #2e333f;
+    --text: #e6e8ec;
+    --muted: #8b92a5;
+    --primary: #4f8cff;
+    --btn-bg: #262a34;
+    --btn-hover: #323846;
+    --th-bg: #232730;
+    --input-focus-bg: #121418;
+    --green: #2ecc71;
+    --green-bg: rgba(46, 204, 113, 0.15);
+    --red: #ff5c5c;
+    --warn-border: #6e3535;
+    --warn-text: #ff8a8a;
+    --warn-hover: #4a2323;
+    --badge-daily-bg: rgba(79, 140, 255, 0.2);
+    --badge-daily-text: #8ab4ff;
+    --badge-weekly-bg: rgba(241, 196, 15, 0.2);
+    --badge-weekly-text: #f7dc6f;
+    --sub-bg: #20242e;
+    --sub-accent: #7aa2f7;
+    --sub-border: #363d4d;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .title-area h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .theme-btn {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    border-radius: 999px;
+  }
+
+  .title-area p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background-color 0.15s, opacity 0.15s, border-color 0.15s;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--btn-hover);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  button.primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  button.warn {
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  button.warn:hover:not(:disabled) {
+    background: var(--warn-hover);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 10px 10px;
+    text-align: center;
+    min-width: 145px;
+  }
+
+  th:last-child, td:last-child {
+    border-right: none;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  th {
+    background: var(--th-bg);
+    font-size: 0.9rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .char-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .char-input {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-weight: 700;
+    text-align: center;
+    width: 98px;
+    padding: 4px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  .char-input:hover, .char-input:focus {
+    border-color: var(--primary);
+    background: var(--input-focus-bg);
+    outline: none;
+  }
+
+  .del-char-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 2px 6px;
+    font-size: 0.78rem;
+  }
+
+  .del-char-btn:hover:not(:disabled) {
+    color: var(--red);
+    background: none;
+  }
+
+  .char-status {
+    font-size: 0.75rem;
+    margin-top: 4px;
+    color: var(--muted);
+  }
+
+  .char-status.all-done {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .task-col {
+    text-align: left;
+    min-width: 220px;
+    padding-left: 14px;
+  }
+
+  .task-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .badge.daily {
+    background: var(--badge-daily-bg);
+    color: var(--badge-daily-text);
+  }
+
+  .badge.weekly {
+    background: var(--badge-weekly-bg);
+    color: var(--badge-weekly-text);
+  }
+
+  /* Subtitle / Delimiter 列 */
+  tr.delimiter-row td {
+    background: var(--sub-bg);
+    color: var(--sub-accent);
+    text-align: left;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-top: 1px solid var(--sub-border);
+    border-bottom: 1px solid var(--sub-border);
+  }
+
+  td.done-cell {
+    background: var(--green-bg);
+  }
+
+  .counter-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cnt-btn {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+
+  .cnt-val {
+    min-width: 68px;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cnt-val.maxed {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .error-box {
+    padding: 28px;
+    text-align: center;
+    color: var(--red);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--green);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 頂部標題與操作按鈕 -->
+  <div class="header">
+    <div class="title-area">
+      <div class="title-row">
+        <h1>瑪奇Mobile每週每日紀錄</h1>
+        <button id="themeToggleBtn" type="button" class="theme-btn" onclick="toggleTheme()">🌙 夜間模式</button>
+      </div>
+      <p>點擊角色名可直接修改｜角色設定與進度自動同步於網址 #Hash 同本機儲存</p>
+    </div>
+    <div class="actions">
+      <button id="addCharBtn" type="button" onclick="addChar()">＋ 新增角色</button>
+      <button type="button" onclick="resetCycle('daily')" class="warn">Reset 日任</button>
+      <button type="button" onclick="resetCycle('weekly')" class="warn">Reset 週任</button>
+      <button type="button" onclick="copyShareLink()" class="primary">複製分享連結</button>
+    </div>
+  </div>
+
+  <!-- 角色與任務次數矩陣 -->
+  <div class="table-wrap" id="tableWrap">
+    <table>
+      <thead>
+        <tr id="headerRow"></tr>
+      </thead>
+      <tbody id="taskBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite">已複製包含角色名與進度嘅分享連結！</div>
+
+<script>
+const STORAGE_KEY = 'game_char_count_delimiter_v1';
+const THEME_KEY = 'game_char_theme_v1';
+const MAX_CHARS = 6;
+
+// 由外部 tasks.json 動態載入嘅任務清單
+let tasks = [];
+
+// 用戶狀態結構：{ c: string[], p: { [taskId]: number[] } }
+let userState = { c: ['角色1'], p: {} };
+
+/**
+ * 套用日間／夜間模式並更新按鈕文字
+ */
+function applyTheme(isDark) {
+  document.documentElement.classList.toggle('dark', isDark);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.textContent = isDark ? '☀️ 日間模式' : '🌙 夜間模式';
+  }
+}
+
+/**
+ * 切換日間／夜間模式並儲存偏好
+ */
+function toggleTheme() {
+  const nextDark = !document.documentElement.classList.contains('dark');
+  applyTheme(nextDark);
+  try {
+    localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
+  } catch (e) {}
+}
+
+/**
+ * 初始化主題（預設為日間模式）
+ */
+function initTheme() {
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+  } catch (e) {}
+  applyTheme(savedTheme === 'dark');
+}
+
+/**
+ * 判斷項目是否為小標題分隔列
+ */
+function isDelimiter(item) {
+  return item && item.cycle === 'delimiter';
+}
+
+/**
+ * 將物件編碼為 URL-safe Base64 字串（支援繁體中文與 Emoji）
+ */
+function toBase64Url(obj) {
+  const utf8 = encodeURIComponent(JSON.stringify(obj)).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+    String.fromCharCode('0x' + p1)
+  );
+  return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * 將 URL-safe Base64 字串還原為物件
+ */
+function fromBase64Url(str) {
+  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const utf8 = atob(b64)
+    .split('')
+    .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+    .join('');
+  return JSON.parse(decodeURIComponent(utf8));
+}
+
+/**
+ * 取得任務上限次數（最少為 1）
+ */
+function getTaskMax(task) {
+  const m = Number(task.max);
+  return Number.isFinite(m) && m >= 1 ? Math.floor(m) : 1;
+}
+
+/**
+ * 標準化角色數量、角色名及每個任務嘅次數進度
+ */
+function normalizeUserState(raw) {
+  let chars = ['角色1'];
+  if (raw && Array.isArray(raw.c) && raw.c.length > 0) {
+    chars = raw.c.slice(0, MAX_CHARS).map((val, i) =>
+      typeof val === 'string' && val.trim() ? val.trim() : `角色${i + 1}`
+    );
+  }
+
+  const charLen = chars.length;
+  const progress = {};
+  const rawP = raw && raw.p && typeof raw.p === 'object' ? raw.p : {};
+
+  tasks.forEach((t) => {
+    if (isDelimiter(t) || !t.id) return;
+    const max = getTaskMax(t);
+    const existing = Array.isArray(rawP[t.id]) ? rawP[t.id] : [];
+    progress[t.id] = Array.from({ length: charLen }, (_, i) => {
+      const n = Number(existing[i]);
+      if (Number.isNaN(n) || n < 0) return 0;
+      return Math.min(Math.floor(n), max);
+    });
+  });
+
+  return { c: chars, p: progress };
+}
+
+/**
+ * 從網址 #u= Hash 或 localStorage 讀取初始資料
+ */
+function readInitialUserRaw() {
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#u=')) {
+    try {
+      return fromBase64Url(hash.slice(3));
+    } catch (e) {
+      console.warn('Hash 解析失敗，改讀本機紀錄', e);
+    }
+  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return null;
+}
+
+/**
+ * 同步更新 localStorage 同網址 #u= Hash
+ */
+function syncUserState(updateHash = true) {
+  userState = normalizeUserState(userState);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+  } catch (e) {}
+  if (updateHash) {
+    const encoded = toBase64Url(userState);
+    history.replaceState(null, null, `#u=${encoded}`);
+  }
+}
+
+/**
+ * 顯示底部提示訊息
+ */
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+/**
+ * 新增角色（上限 6 個）
+ */
+function addChar() {
+  if (userState.c.length >= MAX_CHARS) return;
+  const nextIdx = userState.c.length + 1;
+  userState.c.push(`角色${nextIdx}`);
+  tasks.forEach((t) => {
+    if (!isDelimiter(t) && userState.p[t.id]) {
+      userState.p[t.id].push(0);
+    }
+  });
+  syncUserState(true);
+  render();
+}
+
+/**
+ * 移除指定角色（最少保留 1 個）
+ */
+function removeChar(cIdx) {
+  if (userState.c.length <= 1) return;
+  userState.c.splice(cIdx, 1);
+  tasks.forEach((t) => {
+    if (!isDelimiter(t) && userState.p[t.id]) {
+      userState.p[t.id].splice(cIdx, 1);
+    }
+  });
+  syncUserState(true);
+  render();
+}
+
+/**
+ * 更新角色名稱
+ */
+function updateCharName(cIdx, val) {
+  userState.c[cIdx] = val.trim() || `角色${cIdx + 1}`;
+  syncUserState(true);
+  render();
+}
+
+/**
+ * 增減指定角色嘅任務完成次數
+ */
+function changeCount(taskId, max, cIdx, delta) {
+  if (!userState.p[taskId]) return;
+  const cur = Number(userState.p[taskId][cIdx]) || 0;
+  userState.p[taskId][cIdx] = Math.max(0, Math.min(max, cur + delta));
+  syncUserState(true);
+  render();
+}
+
+/**
+ * 重置指定週期（daily 或 weekly）所有任務次數為 0
+ */
+function resetCycle(targetCycle) {
+  const charLen = userState.c.length;
+  tasks.forEach((t) => {
+    if (!isDelimiter(t) && t.cycle === targetCycle) {
+      userState.p[t.id] = Array.from({ length: charLen }, () => 0);
+    }
+  });
+  syncUserState(true);
+  render();
+  const label = targetCycle === 'daily' ? '日任' : '週任';
+  showToast(`已重置所有「${label}」進度`);
+}
+
+/**
+ * 複製包含 #u= 狀態嘅分享連結到剪貼簿
+ */
+function copyShareLink() {
+  syncUserState(true);
+  const url = window.location.href;
+  const tempInput = document.createElement('textarea');
+  tempInput.value = url;
+  tempInput.style.position = 'fixed';
+  tempInput.style.opacity = '0';
+  document.body.appendChild(tempInput);
+  tempInput.select();
+  try {
+    document.execCommand('copy');
+    showToast('已複製包含角色名與進度嘅分享連結！');
+  } catch (e) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('已複製包含角色名與進度嘅分享連結！');
+      });
+    }
+  } finally {
+    document.body.removeChild(tempInput);
+  }
+}
+
+/**
+ * 渲染整個表格畫面
+ */
+function render() {
+  const headerRow = document.getElementById('headerRow');
+  const taskBody = document.getElementById('taskBody');
+  const addCharBtn = document.getElementById('addCharBtn');
+  const charLen = userState.c.length;
+
+  addCharBtn.disabled = charLen >= MAX_CHARS;
+  addCharBtn.textContent =
+    charLen >= MAX_CHARS ? `已達上限 (${MAX_CHARS}角色)` : `＋ 新增角色 (${charLen}/${MAX_CHARS})`;
+
+  // 只統計真正任務（排除 delimiter 小標題）
+  const realTasks = tasks.filter((t) => !isDelimiter(t));
+  const totalTasks = realTasks.length;
+  const charDoneCounts = Array(charLen).fill(0);
+
+  realTasks.forEach((t) => {
+    const max = getTaskMax(t);
+    const vals = userState.p[t.id] || [];
+    for (let c = 0; c < charLen; c++) {
+      if ((Number(vals[c]) || 0) >= max) charDoneCounts[c]++;
+    }
+  });
+
+  // 渲染表頭（角色名與完成度統計）
+  let headHTML = `<th class="task-col">任務項目 (${totalTasks})</th>`;
+  for (let c = 0; c < charLen; c++) {
+    const done = charDoneCounts[c];
+    const allDone = totalTasks > 0 && done === totalTasks;
+    const delBtn =
+      charLen > 1
+        ? `<button type="button" class="del-char-btn" onclick="removeChar(${c})" title="移除角色">✕</button>`
+        : '';
+    headHTML += `
+      <th>
+        <div class="char-head">
+          <input class="char-input" type="text" value="${escapeAttr(userState.c[c])}" onchange="updateCharName(${c}, this.value)" aria-label="角色 ${c + 1} 名稱">
+          ${delBtn}
+        </div>
+        <div class="char-status ${allDone ? 'all-done' : ''}">
+          ${allDone ? '✅ 全部完成' : `${done} / ${totalTasks}`}
+        </div>
+      </th>`;
+  }
+  headerRow.innerHTML = headHTML;
+
+  // 渲染任務列與 delimiter 小標題分隔列
+  let bodyHTML = '';
+  tasks.forEach((t) => {
+    if (isDelimiter(t)) {
+      bodyHTML += `<tr class="delimiter-row">
+        <td colspan="${charLen + 1}">${escapeHtml(t.name)}</td>
+      </tr>`;
+      return;
+    }
+
+    const max = getTaskMax(t);
+    const vals = userState.p[t.id] || [];
+    const badge =
+      t.cycle === 'daily'
+        ? '<span class="badge daily">日任</span>'
+        : '<span class="badge weekly">週任</span>';
+
+    bodyHTML += `<tr>
+      <td class="task-col">
+        <div class="task-name">${badge} <span>${escapeHtml(t.name)}</span></div>
+      </td>`;
+
+    for (let c = 0; c < charLen; c++) {
+      const num = Number(vals[c]) || 0;
+      const isDone = num >= max;
+
+      bodyHTML += `
+        <td class="${isDone ? 'done-cell' : ''}">
+          <div class="counter-box">
+            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, -1)" aria-label="減少次數">-</button>
+            <span class="cnt-val ${isDone ? 'maxed' : ''}">${num}/${max}</span>
+            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, 1)" aria-label="增加次數">+1</button>
+          </div>
+        </td>`;
+    }
+    bodyHTML += `</tr>`;
+  });
+
+  taskBody.innerHTML = bodyHTML;
+}
+
+/**
+ * HTML 特殊字元轉義，防止 XSS
+ */
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[m]));
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+
+/**
+ * 載入外部 tasks.json 並初始化頁面
+ */
+async function init() {
+  try {
+    const res = await fetch('./tasks.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json || !Array.isArray(json.tasks)) throw new Error('tasks.json 格式錯誤');
+    tasks = json.tasks;
+  } catch (e) {
+    document.getElementById('tableWrap').innerHTML =
+      `<div class="error-box">⚠️ 無法載入 <code>tasks.json</code>（請確認檔案存在於同一目錄，並透過網站伺服器或 GitHub Pages 開啟）。</div>`;
+    return;
+  }
+
+  const raw = readInitialUserRaw();
+  userState = normalizeUserState(raw);
+  syncUserState(true);
+  render();
+}
+
+window.addEventListener('hashchange', () => {
+  if (tasks.length === 0) return;
+  const raw = readInitialUserRaw();
+  if (raw) {
+    userState = normalizeUserState(raw);
+    syncUserState(false);
+    render();
+  }
+});
+
+window.onload = function () {
+  initTheme();
+  init();
+};
+</script>
+</body>
+</html>

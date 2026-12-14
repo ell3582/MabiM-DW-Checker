@@ -347,48 +347,6 @@
   .toast.show {
     opacity: 1;
   }
-  
-    /* 跨裝置同步列樣式 */
-  .sync-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding: 10px 16px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    font-size: 0.84rem;
-  }
-
-  .sync-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sync-input {
-    border: 1px solid var(--border);
-    background: var(--input-focus-bg);
-    color: var(--text);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 0.84rem;
-    min-width: 170px;
-  }
-
-  .sync-input:focus {
-    outline: none;
-    border-color: var(--primary);
-  }
-
-  .sync-status {
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
 </style>
 </head>
 <body>
@@ -410,18 +368,6 @@
       <button type="button" onclick="copyShareLink()" class="primary">複製分享連結</button>
     </div>
   </div>
-  
-  <!-- 跨裝置同步密鑰列 -->
-  <div class="sync-bar">
-    <div class="sync-controls">
-      <label for="syncKeyInput" style="font-weight: 600;">跨裝置同步碼：</label>
-      <input id="syncKeyInput" class="sync-input" type="text" placeholder="輸入或產生同步碼" aria-label="跨裝置同步碼">
-      <button type="button" onclick="applySyncKey()">連線同步</button>
-      <button type="button" onclick="generateSyncKey()">隨機產生</button>
-      <button type="button" onclick="pullCloudState()">立即拉取</button>
-    </div>
-    <div id="syncStatusText" class="sync-status">本機／#Hash 模式（尚未設定雲端同步碼）</div>
-  </div>
 
   <!-- 角色與任務次數矩陣 -->
   <div class="table-wrap" id="tableWrap">
@@ -436,205 +382,16 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite">已複製包含角色名與進度嘅分享連結！</div>
 
-<script type="module">
-import { initial<script type="mizeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
+<script>
 const STORAGE_KEY = 'game_char_count_delimiter_v1';
 const THEME_KEY = 'game_char_theme_v1';
-const SYNC_KEY_STORAGE = 'game_char_sync_key_v1';
 const MAX_CHARS = 6;
 
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-
-let db = null;
-let auth = null;
-let currentUser = null;
-let cloudReady = false;
-let syncKey = '';
-let cloudSaveTimer = null;
-
+// 由外部 tasks.json 動態載入嘅任務清單
 let tasks = [];
 
 // 用戶狀態結構：{ c: string[], p: { [taskId]: number[] } }
 let userState = { c: ['角色1'], p: {} };
-
-/**
- * 初始化雲端連線與匿名／自訂 Token 登入
- */
-async function initCloudAuth() {
-  if (!hasFirebaseConfig) {
-    setSyncStatus('目前為純本機／#Hash 儲存模式');
-    return;
-  }
-  try {
-    const firebaseConfig = JSON.parse(__firebase_config);
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    auth = getAuth(app);
-
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      await signInWithCustomToken(auth, __initial_auth_token);
-    } else {
-      await signInAnonymously(auth);
-    }
-    currentUser = auth.currentUser;
-    cloudReady = Boolean(currentUser);
-
-    if (syncKey && cloudReady) {
-      await pullCloudState();
-    } else if (cloudReady) {
-      setSyncStatus('雲端已就緒：輸入同步碼即可跨裝置存檔');
-    }
-  } catch (e) {
-    console.warn('雲端初始化失敗，繼續使用本機儲存', e);
-    setSyncStatus('雲端暫時無法連線，已自動改用本機儲存');
-  }
-}
-
-/**
- * 更新同步狀態提示文字
- */
-function setSyncStatus(text) {
-  const el = document.getElementById('syncStatusText');
-  if (el) el.textContent = text;
-}
-
-/**
- * 取得雲端文件參考（存放於公開同步空間，以 syncKey 作為文件 ID）
- */
-function getCloudDocRef(key) {
-  const safeId = encodeURIComponent(key.trim());
-  return doc(db, 'artifacts', appId, 'public', 'data', 'progress_sync', safeId);
-}
-
-/**
- * 將目前進度寫入雲端
- */
-async function pushCloudState() {
-  if (!syncKey) return;
-  if (!cloudReady || !currentUser || !db) {
-    setSyncStatus(`同步碼「${syncKey}」已記低（離線／本機模式）`);
-    return;
-  }
-  try {
-    setSyncStatus(`正在同步至「${syncKey}」...`);
-    await setDoc(getCloudDocRef(syncKey), {
-      c: userState.c,
-      p: userState.p,
-      updatedAt: Date.now()
-    });
-    const nowTime = new Date().toLocaleTimeString('zh-HK', { hour12: false });
-    setSyncStatus(`已同步「${syncKey}」（${nowTime}）`);
-  } catch (e) {
-    console.warn('寫入雲端失敗', e);
-    setSyncStatus(`同步「${syncKey}」失敗，已保留本機紀錄`);
-  }
-}
-
-/**
- * 排程延遲寫入雲端，避免連續撳 +/- 時頻繁請求
- */
-function scheduleCloudSave() {
-  if (!syncKey) return;
-  if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(() => {
-    pushCloudState();
-  }, 400);
-}
-
-/**
- * 從雲端讀取指定同步碼嘅進度
- */
-async function pullCloudState() {
-  if (!syncKey) {
-    showToast('請先輸入或產生同步碼！');
-    return;
-  }
-  if (!cloudReady || !currentUser || !db) {
-    showToast('目前未連接雲端服務，已使用本機進度');
-    return;
-  }
-  try {
-    setSyncStatus(`正在從「${syncKey}」載入進度...`);
-    const snap = await getDoc(getCloudDocRef(syncKey));
-    if (snap.exists()) {
-      const data = snap.data();
-      userState = normalizeUserState(data);
-      syncUserState(true, false);
-      render();
-      setSyncStatus(`已載入「${syncKey}」最新雲端進度`);
-      showToast(`已載入同步碼「${syncKey}」嘅進度！`);
-    } else {
-      await pushCloudState();
-      showToast(`已為同步碼「${syncKey}」建立新雲端存檔！`);
-    }
-  } catch (e) {
-    console.warn('讀取雲端進度失敗', e);
-    setSyncStatus(`讀取「${syncKey}」失敗`);
-    showToast('讀取雲端進度失敗，請稍後再試');
-  }
-}
-
-/**
- * 套用輸入框中嘅同步碼
- */
-async function applySyncKey() {
-  const input = document.getElementById('syncKeyInput');
-  const val = (input ? input.value : '').trim();
-  syncKey = val;
-  try {
-    if (syncKey) {
-      localStorage.setItem(SYNC_KEY_STORAGE, syncKey);
-    } else {
-      localStorage.removeItem(SYNC_KEY_STORAGE);
-    }
-  } catch (e) {}
-
-  if (!syncKey) {
-    setSyncStatus('本機／#Hash 模式（尚未設定雲端同步碼）');
-    showToast('已清除同步碼，改回本機／#Hash 模式');
-    return;
-  }
-
-  await pullCloudState();
-}
-
-/**
- * 隨機產生一組易於輸入嘅跨裝置同步碼並立即連線
- */
-async function generateSyncKey() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  const input = document.getElementById('syncKeyInput');
-  if (input) input.value = code;
-  syncKey = code;
-  try {
-    localStorage.setItem(SYNC_KEY_STORAGE, syncKey);
-  } catch (e) {}
-  await pushCloudState();
-  showToast(`已產生同步碼：${code}`);
-}
-
-/**
- * 初始化同步碼輸入框
- */
-function initSyncKey() {
-  let savedKey = '';
-  try {
-    savedKey = localStorage.getItem(SYNC_KEY_STORAGE) || '';
-  } catch (e) {}
-  syncKey = savedKey.trim();
-  const input = document.getElementById('syncKeyInput');
-  if (input && syncKey) {
-    input.value = syncKey;
-  }
-}
 
 /**
  * 套用日間／夜間模式並更新按鈕文字
@@ -755,7 +512,10 @@ function readInitialUserRaw() {
   return null;
 }
 
-function syncUserState(updateHash = true, triggerCloud = true) {
+/**
+ * 同步更新 localStorage 同網址 #u= Hash
+ */
+function syncUserState(updateHash = true) {
   userState = normalizeUserState(userState);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
@@ -763,9 +523,6 @@ function syncUserState(updateHash = true, triggerCloud = true) {
   if (updateHash) {
     const encoded = toBase64Url(userState);
     history.replaceState(null, null, `#u=${encoded}`);
-  }
-  if (triggerCloud && syncKey) {
-    scheduleCloudSave();
   }
 }
 
@@ -783,17 +540,11 @@ function showToast(msg) {
  * 新增角色（上限 6 個）
  */
 function addChar() {
-  if (!Array.isArray(userState.c)) {
-    userState.c = ['角色1'];
-  }
   if (userState.c.length >= MAX_CHARS) return;
   const nextIdx = userState.c.length + 1;
   userState.c.push(`角色${nextIdx}`);
   tasks.forEach((t) => {
-    if (!isDelimiter(t) && t.id) {
-      if (!Array.isArray(userState.p[t.id])) {
-        userState.p[t.id] = [];
-      }
+    if (!isDelimiter(t) && userState.p[t.id]) {
       userState.p[t.id].push(0);
     }
   });
@@ -848,7 +599,7 @@ function resetCycle(targetCycle) {
   });
   syncUserState(true);
   render();
-  const label = targetCycle === 'daily' ? '日任' : '週任';
+  const label = targetCycle === 'daily' ? '每日' : '每週';
   showToast(`已重置所有「${label}」進度`);
 }
 
@@ -940,8 +691,8 @@ function render() {
     const vals = userState.p[t.id] || [];
     const badge =
       t.cycle === 'daily'
-        ? '<span class="badge daily">日任</span>'
-        : '<span class="badge weekly">週任</span>';
+        ? '<span class="badge daily">每日</span>'
+        : '<span class="badge weekly">每週</span>';
 
     bodyHTML += `<tr>
       <td class="task-col">
@@ -955,7 +706,7 @@ function render() {
       bodyHTML += `
         <td class="${isDone ? 'done-cell' : ''}">
           <div class="counter-box">
-            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, -1)" aria-label="減少次數">-</button>
+            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, -1)" aria-label="減少次數">-1</button>
             <span class="cnt-val ${isDone ? 'maxed' : ''}">${num}/${max}</span>
             <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, 1)" aria-label="增加次數">+1</button>
           </div>
@@ -988,45 +739,30 @@ function escapeAttr(str) {
  * 載入外部 tasks.json 並初始化頁面
  */
 async function init() {
-  initSyncKey();
-  const jsonPath = './tasks.json';
   try {
-    const res = await fetch(jsonPath, { cache: 'no-store' });
+    const res = await fetch('./tasks.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     if (!json || !Array.isArray(json.tasks)) throw new Error('tasks.json 格式錯誤');
     tasks = json.tasks;
   } catch (e) {
     document.getElementById('tableWrap').innerHTML =
-      `<div class="error-box">⚠️ 無法載入 <code>tasks.json</code>（${escapeHtml(e.message)}）。請確認 Repo 根目錄有 <code>tasks.json</code>，並已開啟 GitHub Pages。</div>`;
+      `<div class="error-box">⚠️ 無法載入 <code>tasks.json</code>（請確認檔案存在於同一目錄，並透過網站伺服器或 GitHub Pages 開啟）。</div>`;
     return;
   }
 
   const raw = readInitialUserRaw();
   userState = normalizeUserState(raw);
-  syncUserState(true, false);
+  syncUserState(true);
   render();
-  await initCloudAuth();
 }
-
-// 因為使用 type="module"，將 inline HTML 事件處理函式掛載到 window
-window.toggleTheme = toggleTheme;
-window.addChar = addChar;
-window.removeChar = removeChar;
-window.updateCharName = updateCharName;
-window.changeCount = changeCount;
-window.resetCycle = resetCycle;
-window.copyShareLink = copyShareLink;
-window.applySyncKey = applySyncKey;
-window.generateSyncKey = generateSyncKey;
-window.pullCloudState = pullCloudState;
 
 window.addEventListener('hashchange', () => {
   if (tasks.length === 0) return;
   const raw = readInitialUserRaw();
   if (raw) {
     userState = normalizeUserState(raw);
-    syncUserState(false, true);
+    syncUserState(false);
     render();
   }
 });

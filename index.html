@@ -207,7 +207,7 @@
   /* 凍結窗格表格容器 */
   .table-wrap {
     overflow: auto;
-    max-height: calc(100vh - 185px);
+    max-height: calc(100vh - 55px);
     background: var(--card);
     border-radius: 12px;
     border: 1px solid var(--border);
@@ -434,18 +434,6 @@
     </div>
   </div>
 
-  <!-- 跨裝置同步密鑰列 -->
-  <div class="sync-bar">
-    <div class="sync-controls">
-      <label for="syncKeyInput" style="font-weight: 600;">跨裝置同步碼：</label>
-      <input id="syncKeyInput" class="sync-input" type="text" placeholder="輸入或產生同步碼" aria-label="跨裝置同步碼">
-      <button type="button" onclick="applySyncKey()">連線同步</button>
-      <button type="button" onclick="generateSyncKey()">隨機產生</button>
-      <button type="button" onclick="pullCloudState()">立即拉取</button>
-    </div>
-    <div id="syncStatusText" class="sync-status">正在連線雲端服務...</div>
-  </div>
-
   <!-- 角色與任務次數矩陣 -->
   <div class="table-wrap" id="tableWrap">
     <table>
@@ -456,6 +444,18 @@
     </table>
   </div>
 </div>
+
+<!-- 跨裝置同步密鑰列 -->
+  <div class="sync-bar">
+    <div class="sync-controls">
+      <label for="syncKeyInput" style="font-weight: 600;">跨裝置同步碼：</label>
+      <input id="syncKeyInput" class="sync-input" type="text" placeholder="輸入或產生同步碼" aria-label="跨裝置同步碼">
+      <button type="button" onclick="applySyncKey()">連線同步</button>
+      <button type="button" onclick="generateSyncKey()">隨機產生</button>
+      <button type="button" onclick="pullCloudState()">立即拉取</button>
+    </div>
+    <div id="syncStatusText" class="sync-status">正在連線雲端服務...</div>
+  </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite">已複製包含角色名與進度嘅分享連結！</div>
 

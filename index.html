@@ -363,8 +363,8 @@
     </div>
     <div class="actions">
       <button id="addCharBtn" type="button" onclick="addChar()">＋ 新增角色</button>
-      <button type="button" onclick="resetCycle('daily')" class="warn">Reset 日任</button>
-      <button type="button" onclick="resetCycle('weekly')" class="warn">Reset 週任</button>
+      <button type="button" onclick="resetCycle('daily')" class="warn"> Reset 每日 </button>
+      <button type="button" onclick="resetCycle('weekly')" class="warn"> Reset 每週 </button>
       <button type="button" onclick="copyShareLink()" class="primary">複製分享連結</button>
     </div>
   </div>
@@ -385,7 +385,7 @@
 <script>
 const STORAGE_KEY = 'game_char_count_delimiter_v1';
 const THEME_KEY = 'game_char_theme_v1';
-const MAX_CHARS = 6;
+const MAX_CHARS = 7;
 
 // 由外部 tasks.json 動態載入嘅任務清單
 let tasks = [];
@@ -599,7 +599,7 @@ function resetCycle(targetCycle) {
   });
   syncUserState(true);
   render();
-  const label = targetCycle === 'daily' ? '日任' : '週任';
+  const label = targetCycle === 'daily' ? '每日' : '每週';
   showToast(`已重置所有「${label}」進度`);
 }
 
@@ -691,8 +691,8 @@ function render() {
     const vals = userState.p[t.id] || [];
     const badge =
       t.cycle === 'daily'
-        ? '<span class="badge daily">日任</span>'
-        : '<span class="badge weekly">週任</span>';
+        ? '<span class="badge daily">每日</span>'
+        : '<span class="badge weekly">每週</span>';
 
     bodyHTML += `<tr>
       <td class="task-col">

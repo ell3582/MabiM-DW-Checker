@@ -2,6 +2,7 @@
   "tasks": [
     { "id": "daily_quest", "name": "曜日地下城", "cycle": "daily", "max": 1 },
     { "id": "weekly_vip_quest", "name": "每週VIP兼職", "cycle": "weekly", "max": 1 },
+    { "id": "weekly_abyss", "name": "深淵", "cycle": "weekly", "max": 3 },
     { "id": "black_hole", "name": "黑洞", "cycle": "weekly", "max": 14 },
     { "id": "barrier", "name": "結界", "cycle": "weekly", "max": 7 },
     { "id": "boss", "name": "野外首領", "cycle": "weekly", "max": 1 },

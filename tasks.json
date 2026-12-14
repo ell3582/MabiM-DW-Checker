@@ -1,12 +1,22 @@
 {
   "tasks": [
-    { "id": "daily_quest", "name": "日任", "cycle": "daily", "max": 1 },
-    { "id": "black_hole", "name": "黑洞", "cycle": "weekly", "max": 10 },
-    { "id": "barrier", "name": "結界", "cycle": "weekly", "max": 10 },
+    { "id": "daily_quest", "name": "曜日地下城", "cycle": "daily", "max": 1 },
+    { "id": "black_hole", "name": "黑洞", "cycle": "weekly", "max": 14 },
+    { "id": "barrier", "name": "結界", "cycle": "weekly", "max": 7 },
+    { "id": "boss", "name": "野外首領", "cycle": "weekly", "max": 1 },
+
+    { "id": "weekly_quest1", "name": "冒險家公會(寵物圖紙)", "cycle": "delimiter" },
+    { "id": "wq_011", "name": "深層地下城", "cycle": "weekly", "max": 3 },
+    { "id": "wq_012", "name": "地下城", "cycle": "weekly", "max": 5 },
+    { "id": "wq_013", "name": "狩獵場", "cycle": "weekly", "max": 5 },
+
+    { "id": "weekend_quest", "name": "週末", "cycle": "delimiter" },
+    { "id": "weekend_abyss", "name": "週末深淵", "cycle": "weekly", "max": 3 },
+    { "id": "weekend_raid", "name": "週末團體副本", "cycle": "weekly", "max": 1 },
 
     { "id": "sub_weekly_trade", "name": "每週交換", "cycle": "delimiter" },
     { "id": "catalyst_cat", "name": "催化劑（貓船長）", "cycle": "weekly", "max": 1 },
-    { "id": "enhance_cat", "name": "強化藥（貓船長）", "cycle": "weekly", "max": 1 },
+    { "id": "enhance_cat", "name": "強化藥（貓船長）", "cycle": "weekly", "max": 3 },
     
     { "id": "sub_board", "name": "任務板", "cycle": "delimiter" },
     { "id": "board_t", "name": "任務板 (提爾克那)", "cycle": "weekly", "max": 1 },

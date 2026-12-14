@@ -127,7 +127,7 @@
     border: 1px solid var(--border);
     background: var(--btn-bg);
     color: var(--text);
-    padding: 4px 4px;
+    padding: 8px 12px;
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 500;
@@ -163,7 +163,8 @@
   }
 
   .table-wrap {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: calc(100vh - 135px);
     background: var(--card);
     border-radius: 12px;
     border: 1px solid var(--border);
@@ -171,7 +172,8 @@
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   th, td {
@@ -190,12 +192,33 @@
     border-bottom: none;
   }
 
+  /* 凍結頂部角色列（上下捲動時保持顯示） */
   th {
     background: var(--th-bg);
     font-size: 0.9rem;
     position: sticky;
     top: 0;
+    z-index: 3;
+  }
+
+  /* 凍結左側任務欄（左右捲動時保持顯示） */
+  .task-col {
+    text-align: left;
+    min-width: 130px;
+    padding-left: 14px;
+    position: sticky;
+    left: 0;
     z-index: 2;
+    background: var(--card);
+    box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 左上角交叉儲存格（「任務項目」表頭）同時凍結頂部與左側 */
+  th.task-col {
+    top: 0;
+    left: 0;
+    z-index: 4;
+    background: var(--th-bg);
   }
 
   .char-head {
@@ -212,9 +235,9 @@
     font-weight: 700;
     text-align: center;
     width: 76px;
-    padding: 2px;
+    padding: 4px 2px;
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
   }
 
   .char-input:hover, .char-input:focus {
@@ -227,7 +250,7 @@
     background: none;
     border: none;
     color: var(--muted);
-    padding: 2px 2px;
+    padding: 2px 6px;
     font-size: 0.78rem;
   }
 
@@ -245,12 +268,6 @@
   .char-status.all-done {
     color: var(--green);
     font-weight: 700;
-  }
-
-  .task-col {
-    text-align: left;
-    min-width: 130px;
-    padding-left: 14px;
   }
 
   .task-name {
@@ -274,11 +291,6 @@
     color: var(--badge-daily-text);
   }
 
-  .badge.weekly {
-    background: var(--badge-weekly-bg);
-    color: var(--badge-weekly-text);
-  }
-
   /* Subtitle / Delimiter 列 */
   tr.delimiter-row td {
     background: var(--sub-bg);
@@ -292,6 +304,11 @@
     border-bottom: 1px solid var(--sub-border);
   }
 
+  tr.delimiter-row td span {
+    position: sticky;
+    left: 14px;
+  }
+
   td.done-cell {
     background: var(--green-bg);
   }
@@ -299,19 +316,19 @@
   .counter-box {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
   }
 
   .cnt-btn {
-    padding: 4px 4px;
-    font-size: 0.85rem;
+    padding: 3px 6px;
+    font-size: 0.82rem;
     font-weight: 700;
-    border-radius: 3px;
+    border-radius: 6px;
   }
 
   .cnt-val {
-    min-width: 30px;
-    font-size: 0.84rem;
+    min-width: 48px;
+    font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -935,7 +952,7 @@ function render() {
   tasks.forEach((t) => {
     if (isDelimiter(t)) {
       bodyHTML += `<tr class="delimiter-row">
-        <td colspan="${charLen + 1}">${escapeHtml(t.name)}</td>
+        <td colspan="${charLen + 1}"><span>${escapeHtml(t.name)}</span></td>
       </tr>`;
       return;
     }

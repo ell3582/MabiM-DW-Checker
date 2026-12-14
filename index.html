@@ -179,7 +179,7 @@
     border-right: 1px solid var(--border);
     padding: 5px 5px;
     text-align: center;
-    min-width: 145px;
+    min-width: 100px;
   }
 
   th:last-child, td:last-child {
@@ -706,7 +706,7 @@ function render() {
       bodyHTML += `
         <td class="${isDone ? 'done-cell' : ''}">
           <div class="counter-box">
-            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, -1)" aria-label="減少次數">-</button>
+            <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, -1)" aria-label="減少次數">-1</button>
             <span class="cnt-val ${isDone ? 'maxed' : ''}">${num}/${max}</span>
             <button type="button" class="cnt-btn" onclick="changeCount('${t.id}', ${max}, ${c}, 1)" aria-label="增加次數">+1</button>
           </div>
